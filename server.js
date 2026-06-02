@@ -4,11 +4,18 @@ import { fastify } from 'fastify';
 // Não esquecer de colocar a extensão do arquivo
 import { DatabaseMemory } from './database-memory.js';
 
+//arquivo q faz a integracao com o banco de dados
+import { databasepostgreesql } from './database-postgreesql.js';
+
 // instanciar o meu servidor de aplicação
 const server = fastify();
 
 // instanciar o banco de dados
 const database = new DatabaseMemory();
+
+
+const databasepostgres = new databasepostgreesql();
+
 
 // criar um endpoint default (padrão)
 // testar se minha aplicação está funcionando (ar)
@@ -24,8 +31,9 @@ server.get('/', () => {
 // DELETE -> remover informação
 // listar livros
 server.get('/books', () => {
+
     // retorna a listagem dos livros
-    return database.list();
+    return databasepostgres.list();
 })
 // inserir livros
 // request -> receber os dados enviados pelo cliente
