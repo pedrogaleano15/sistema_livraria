@@ -10,7 +10,7 @@ import pg from 'pg';
 
 const {Pool} = pg;
 
-export class databasepostgreesql{
+export class DatabasePostgresql{
     //criar uma variavel auxiliar
     #pool = new Pool({
         host: process.env.DB_host,

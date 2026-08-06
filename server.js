@@ -1,21 +1,21 @@
+// acessar as variaveis de ambiente (.env)
+import 'dotenv/config';
 // importação do micro framework fastify
 import { fastify } from 'fastify';
 // importação do banco de dados local
 // Não esquecer de colocar a extensão do arquivo
 import { DatabaseMemory } from './database-memory.js';
 
-//arquivo q faz a integracao com o banco de dados
-import { databasepostgreesql } from './database-postgreesql.js';
+// OBS: também existe uma implementação de banco de dados usando
+// PostgreSQL (database-postgresql.js). Ela ainda não está conectada
+// aqui pois não possui todos os métodos usados pela API (update, delete
+// e findById) - por enquanto o servidor usa apenas o banco em memória.
 
 // instanciar o meu servidor de aplicação
 const server = fastify();
 
 // instanciar o banco de dados
 const database = new DatabaseMemory();
-
-
-const databasepostgres = new databasepostgreesql();
-
 
 // criar um endpoint default (padrão)
 // testar se minha aplicação está funcionando (ar)
@@ -33,7 +33,7 @@ server.get('/', () => {
 server.get('/books', () => {
 
     // retorna a listagem dos livros
-    return databasepostgres.list();
+    return database.list();
 })
 // inserir livros
 // request -> receber os dados enviados pelo cliente
@@ -53,7 +53,8 @@ server.post('/books', (request, response) => {
 
     // year número e > 0
     // faço um cast do atributo do year para sempre ser númerico
-    if (Number(year) <= 0){
+    // (Number.isNaN cobre o caso de um valor não numérico ser enviado, ex: "abc")
+    if (Number.isNaN(Number(year)) || Number(year) <= 0){
         return response.status(400).send({
             message: 'Year deve ser númerico e maior que 0!'
         });
@@ -100,9 +101,23 @@ server.put('/books/:bookId', (request, response) => {
     // pegar os dados do livro a ser atualizado
     const { title, author, year, category } = request.body;
 
+    // - 400 -> parâmetros obrigatórios
+    if (!title || !author || !year || !category) {
+        return response.status(400).send({
+            message: 'title, author, year e category são obrigatórios!'
+        });
+    }
+
+    // year número e > 0
+    if (Number.isNaN(Number(year)) || Number(year) <= 0){
+        return response.status(400).send({
+            message: 'Year deve ser númerico e maior que 0!'
+        });
+    }
+
     // verificar se o livro existe
     const book = database.findById(bookId);
-    
+
     if (!book) {
         // 404 - informação errada/não encontrada
         return response.status(404).send({
@@ -230,6 +245,7 @@ server.patch('/books/:bookId/return', (request, response) => {
 })
 
 // definir a porta em que a aplicação será executada
+// usa a variável de ambiente PORT, se definida, senão usa 3000
 server.listen({
-    port: 3000
+    port: process.env.PORT || 3000
 })
