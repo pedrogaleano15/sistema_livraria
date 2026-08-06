@@ -1,0 +1,48 @@
+PROCESSO DO PROJETO — sistema_livraria
+=========================================================
+
+1. HISTÓRICO DE CRIAÇÃO
+------------------------
+- 2026-06-01: Primeiro commit. Projeto criado como estudo de API REST com
+  Fastify (Node.js), começando com persistência em memória.
+- 2026-06-01: Adicionado modelo de variáveis de ambiente (.env).
+- 2026-06-01: Adicionada camada de comunicação com PostgreSQL.
+O README original era, na prática, um bloco de anotações pessoais com o
+passo a passo seguido para aprender a montar o projeto (comandos npm,
+criação de arquivos, etc.), não uma documentação do projeto em si.
+
+2. REVISÃO DE 2026-08-06
+--------------------------
+API de gerenciamento de empréstimos de livros ("livraria"), com rotas:
+GET /, GET /books, POST /books, PUT /books/:bookId, DELETE /books/:bookId,
+PATCH /books/:bookId/borrow, PATCH /books/:bookId/return.
+
+Bugs encontrados e corrigidos:
+- Bug crítico de dados divergentes: GET /books lia do PostgreSQL enquanto
+  todas as rotas de escrita (POST/PUT/DELETE/PATCH) gravavam no banco em
+  memória. Livros criados nunca apareciam na listagem, e como o Postgres
+  não estava configurado, GET /books quebrava direto. Corrigido para usar
+  consistentemente o banco em memória em todas as rotas.
+- PUT /books/:bookId não tinha nenhuma validação, permitindo corromper o
+  registro salvo com campos undefined/NaN. Adicionada a mesma validação
+  já usada no POST.
+- Validação de "year" aceitava valores não numéricos (NaN <= 0 é falso em
+  JS, então passava direto). Corrigido com Number.isNaN().
+- O .env nunca era carregado (faltava dotenv/config no server.js), então a
+  porta configurada em .env era ignorada. Corrigido.
+- Verificado: database-postgreesql.js já usava queries parametrizadas
+  ($1, $2...), sem risco de SQL injection.
+- Autor incorreto no package.json ("gustavoandrade") corrigido para Pedro.
+
+Renomeações (nomes de arquivo com erro de digitação):
+- .env_exemple -> .env.example
+- database-postgreesql.js -> database-postgresql.js (classe também renomeada
+  para DatabasePostgresql), com todas as referências atualizadas.
+
+Documentação:
+- README.md totalmente reescrito: descrição do projeto, stack, modos de
+  persistência (memória/Postgres), variáveis de ambiente, documentação
+  completa dos endpoints e instruções de instalação/execução.
+
+Commit: b277c3a — "Corrige bug de dados divergentes, adiciona validacoes e
+reescreve README"
